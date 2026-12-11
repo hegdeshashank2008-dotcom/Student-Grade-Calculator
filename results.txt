@@ -1,0 +1,36 @@
+========== RESULT SUMMARY ==========
+Name         : vighnesh
+Roll No      : 51
+Subject Marks:
+   maths: 88.0
+   ele: 99.0
+   chemistry: 100.0
+   plc: 35.0
+   ai: 100.0
+   english: 100.0
+Total Marks  : 522.0
+Percentage   : 87.00%
+Grade        : A
+Status       : PASS
+Highest Score: chemistry (100.0)
+Lowest Score : plc (35.0)
+=====================================
+
+========== RESULT SUMMARY ==========
+Name         : Shashank
+Roll No      : 26
+Subject Marks:
+   chemistry: 98.0
+   maths: 99.0
+   ele: 100.0
+   ai: 100.0
+   plc: 100.0
+   english: 95.0
+Total Marks  : 592.0
+Percentage   : 98.67%
+Grade        : A+
+Status       : PASS
+Highest Score: ele (100.0)
+Lowest Score : english (95.0)
+=====================================
+

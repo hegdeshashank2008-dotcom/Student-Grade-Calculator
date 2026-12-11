@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --chalk-bg: #1E3A34;
+    --chalk-bg-2: #172E29;
+    --chalk-white: #F1EFE3;
+    --chalk-white-dim: #cfd0c4;
+    --chalk-yellow: #E8C24C;
+    --chalk-coral: #E8735A;
+    --chalk-blue: #7FB0C9;
+    --wood: #5C3A22;
+    --wood-dark: #472C19;
+    --line: rgba(241,239,227,0.16);
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; min-height:100vh; background: var(--wood-dark); font-family:'Space Grotesk', sans-serif; color: var(--chalk-white); }
+  body{ display:flex; justify-content:center; padding: 40px 16px; background-image: repeating-linear-gradient(45deg, rgba(0,0,0,0.06) 0px, rgba(0,0,0,0.06) 2px, transparent 2px, transparent 8px); }
+  .board-frame{ width:100%; max-width: 980px; background: linear-gradient(160deg, var(--wood), var(--wood-dark)); border-radius: 14px; padding: 18px; box-shadow: 0 30px 60px rgba(0,0,0,0.5), inset 0 0 0 2px rgba(0,0,0,0.2); }
+  .board{ position:relative; background: radial-gradient(ellipse at 20% 10%, rgba(255,255,255,0.05), transparent 40%), radial-gradient(ellipse at 80% 90%, rgba(255,255,255,0.04), transparent 45%), var(--chalk-bg); border-radius: 8px; padding: 42px clamp(20px, 5vw, 56px) 48px; overflow:hidden; }
+  .ledge{ position:absolute; left:18px; right:18px; bottom:-4px; height:14px; background: linear-gradient(180deg, #4a2f1c, #3a2414); border-radius: 0 0 10px 10px; }
+  header{ text-align:center; margin-bottom: 8px; }
+  .eyebrow{ font-family:'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--chalk-blue); opacity:0.85; }
+  h1{ font-family:'Caveat', cursive; font-weight:700; font-size: clamp(42px, 7vw, 64px); margin: 2px 0 0; color: var(--chalk-white); line-height:1; }
+  .underline{ display:block; margin: 6px auto 0; width: 220px; max-width: 60%; }
+  .underline path{ fill:none; stroke: var(--chalk-yellow); stroke-width:4; stroke-linecap:round; stroke-dasharray: 300; stroke-dashoffset: 300; animation: draw 1.1s ease forwards 0.3s; }
+  @keyframes draw{ to{ stroke-dashoffset:0; } }
+  .subtitle{ text-align:center; color: var(--chalk-white-dim); font-size: 14px; margin: 10px auto 30px; max-width: 480px; }
+  .layout{ display:grid; grid-template-columns: 1.1fr 0.9fr; gap: 36px; align-items:start; }
+  @media (max-width: 720px){ .layout{ grid-template-columns: 1fr; } }
+  .panel-label{ font-family:'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--chalk-coral); margin-bottom: 14px; display:flex; align-items:center; gap:8px; }
+  .panel-label::before{ content:""; width: 18px; height:2px; background: var(--chalk-coral); display:inline-block; }
+  .student-row{ display:flex; gap:10px; margin-bottom: 20px; }
+  .student-row input{ flex:1; }
+  input[type="text"], input[type="number"]{ background: transparent; border: none; border-bottom: 2px dashed var(--line); color: var(--chalk-white); font-family:'Space Grotesk', sans-serif; font-size: 15px; padding: 8px 4px; outline: none; width:100%; transition: border-color 0.2s; }
+  input::placeholder{ color: rgba(241,239,227,0.35); }
+  input:focus{ border-bottom-color: var(--chalk-yellow); }
+  #subjectList{ display:flex; flex-direction:column; gap: 12px; margin-bottom: 18px; }
+  .subject-row{ display:grid; grid-template-columns: 1.4fr 0.8fr 32px; gap: 10px; align-items:center; }
+  .subject-row input[type="number"]{ font-family:'IBM Plex Mono', monospace; text-align:right; }
+  .remove-btn{ background:none; border:1px solid var(--line); color: var(--chalk-white-dim); width: 30px; height:30px; border-radius:50%; cursor:pointer; font-size: 16px; line-height:1; display:flex; align-items:center; justify-content:center; transition: all 0.15s; }
+  .remove-btn:hover{ border-color: var(--chalk-coral); color: var(--chalk-coral); transform: rotate(90deg); }
+  .add-btn{ background:none; border: 1.5px dashed var(--line); color: var(--chalk-white-dim); font-family:'IBM Plex Mono', monospace; font-size: 13px; padding: 10px 14px; border-radius: 8px; cursor:pointer; width:100%; text-align:left; transition: all 0.15s; }
+  .add-btn:hover{ border-color: var(--chalk-blue); color: var(--chalk-blue); }
+  .pass-mark-row{ display:flex; align-items:center; gap:10px; margin: 22px 0 24px; font-family:'IBM Plex Mono', monospace; font-size: 13px; color: var(--chalk-white-dim); }
+  .pass-mark-row input{ width: 54px; text-align:center; }
+  .calc-btn{ width:100%; background: var(--chalk-yellow); color: #2a2110; border:none; font-family:'Space Grotesk', sans-serif; font-weight:700; font-size: 16px; padding: 14px; border-radius: 8px; cursor:pointer; letter-spacing: 0.3px; box-shadow: 0 4px 0 #a8892f; transition: transform 0.08s ease, box-shadow 0.08s ease; }
+  .calc-btn:active{ transform: translateY(4px); box-shadow: 0 0 0 #a8892f; }
+  .result-panel{ min-height: 320px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding: 20px; border: 1px dashed var(--line); border-radius: 10px; position:relative; }
+  .result-empty{ color: var(--chalk-white-dim); font-family:'Caveat', cursive; font-size: 22px; opacity:0.7; }
+  .grade-circle-wrap{ position:relative; width: 160px; height:160px; margin: 0 auto 14px; display:none; }
+  .grade-circle-wrap.show{ display:block; }
+  .grade-circle-wrap svg{ position:absolute; inset:0; width:100%; height:100%; }
+  .grade-circle-wrap svg path{ fill:none; stroke: var(--chalk-coral); stroke-width: 4.5; stroke-linecap: round; stroke-dasharray: 500; stroke-dashoffset: 500; }
+  .grade-circle-wrap.animate svg path{ animation: draw-circle 0.7s ease forwards; }
+  @keyframes draw-circle{ to{ stroke-dashoffset:0; } }
+  .grade-letter{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:'Caveat', cursive; font-weight:700; font-size: 68px; color: var(--chalk-white); }
+  .stat-line{ font-family:'IBM Plex Mono', monospace; font-size: 14px; color: var(--chalk-white-dim); margin: 4px 0; }
+  .stat-line b{ color: var(--chalk-white); font-weight:600; }
+  .stamp{ font-family:'Space Grotesk', sans-serif; font-weight:700; font-size: 20px; letter-spacing: 3px; padding: 6px 22px; border: 3px solid; border-radius: 6px; display:inline-block; margin: 14px 0 6px; transform: rotate(-6deg); opacity:0; }
+  .stamp.show{ animation: stamp-in 0.35s ease forwards 0.5s; }
+  @keyframes stamp-in{ 0%{ opacity:0; transform: rotate(-6deg) scale(2.2); } 70%{ opacity:1; } 100%{ opacity:1; transform: rotate(-6deg) scale(1); } }
+  .stamp.pass{ color:#8fd19e; border-color:#8fd19e; }
+  .stamp.fail{ color: var(--chalk-coral); border-color: var(--chalk-coral); }
+  .breakdown{ width:100%; margin-top: 18px; display:flex; flex-direction:column; gap: 8px; }
+  .bd-row{ display:grid; grid-template-columns: 90px 1fr 40px; align-items:center; gap: 10px; font-family:'IBM Plex Mono', monospace; font-size: 12px; color: var(--chalk-white-dim); }
+  .bd-track{ height: 6px; background: rgba(241,239,227,0.12); border-radius: 3px; overflow:hidden; }
+  .bd-fill{ height:100%; border-radius: 3px; width:0%; transition: width 0.6s ease; }
+  .dust{ position:absolute; width:5px; height:5px; background: var(--chalk-white); border-radius:50%; opacity:0; pointer-events:none; }
+  footer{ text-align:center; margin-top: 30px; font-family:'IBM Plex Mono', monospace; font-size: 11px; color: var(--chalk-white-dim); opacity:0.6; }
+  @media (prefers-reduced-motion: reduce){ *{ animation-duration: 0.001s !important; transition-duration: 0.001s !important; } }
+</style>
+</head>
+<body>
+<div class="board-frame">
+  <div class="board" id="board">
+    <header>
+      <div class="eyebrow">Report Card Generator</div>
+      <h1>Grade Calculator</h1>
+      <svg class="underline" viewBox="0 0 220 20"><path d="M4 12 C 60 2, 160 20, 216 8"/></svg>
+    </header>
+    <p class="subtitle">Enter your subjects and marks below — the board does the rest.</p>
+    <div class="layout">
+      <div>
+        <div class="panel-label">Student</div>
+        <div class="student-row">
+          <input type="text" id="studentName" placeholder="Name">
+          <input type="text" id="rollNo" placeholder="Roll no.">
+        </div>
+        <div class="panel-label">Subjects &amp; Marks</div>
+        <div id="subjectList"></div>
+        <button class="add-btn" id="addSubjectBtn" type="button">+ add another subject</button>
+        <div class="pass-mark-row">
+          Passing mark per subject:
+          <input type="number" id="passMark" value="33" min="0" max="100">
+          <span>/ 100</span>
+        </div>
+        <button class="calc-btn" id="calcBtn" type="button">Calculate Grade</button>
+      </div>
+      <div class="result-panel" id="resultPanel">
+        <div class="result-empty" id="resultEmpty">your report card<br>will appear here</div>
+        <div id="resultContent" style="display:none; width:100%;">
+          <div class="grade-circle-wrap" id="circleWrap">
+            <svg viewBox="0 0 160 160">
+              <path d="M80 6 A74 74 0 1 1 79.9 6" />
+            </svg>
+            <div class="grade-letter" id="gradeLetter">A</div>
+          </div>
+          <div class="stat-line" id="nameLine"></div>
+          <div class="stat-line">Total: <b id="totalMarks">0</b> &nbsp;|&nbsp; Percentage: <b id="percentValue">0%</b></div>
+          <div class="stamp" id="stampEl">PASS</div>
+          <div class="breakdown" id="breakdown"></div>
+        </div>
+      </div>
+    </div>
+    <footer>chalk &amp; code — built with vanilla JS</footer>
+    <div class="ledge"></div>
+  </div>
+</div>
+<script>
+const subjectList = document.getElementById('subjectList');
+const chalkColors = ['#E8C24C', '#E8735A', '#7FB0C9', '#B79FD1', '#9AD1A0'];
+let rowCount = 0;
+function addSubjectRow(name = '', marks = ''){
+  rowCount++;
+  const row = document.createElement('div');
+  row.className = 'subject-row';
+  row.innerHTML = `
+    <input type="text" class="subj-name" placeholder="Subject ${rowCount}" value="${name}">
+    <input type="number" class="subj-marks" placeholder="0-100" min="0" max="100" value="${marks}">
+    <button class="remove-btn" type="button" title="Remove">✕</button>
+  `;
+  row.querySelector('.remove-btn').addEventListener('click', () => {
+    if(subjectList.children.length > 1){ row.remove(); }
+  });
+  subjectList.appendChild(row);
+}
+document.getElementById('addSubjectBtn').addEventListener('click', () => addSubjectRow());
+addSubjectRow('Mathematics');
+addSubjectRow('Science');
+addSubjectRow('English');
+function gradeFor(pct){
+  if(pct >= 90) return 'A+';
+  if(pct >= 80) return 'A';
+  if(pct >= 70) return 'B';
+  if(pct >= 60) return 'C';
+  if(pct >= 50) return 'D';
+  return 'F';
+}
+function spawnDust(container){
+  for(let i=0; i<14; i++){
+    const d = document.createElement('div');
+    d.className = 'dust';
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 40 + Math.random()*50;
+    d.style.left = '80px';
+    d.style.top = '80px';
+    d.animate([
+      { transform:'translate(0,0)', opacity: 0.9 },
+      { transform:`translate(${Math.cos(angle)*dist}px, ${Math.sin(angle)*dist}px)`, opacity: 0 }
+    ], { duration: 700 + Math.random()*400, easing:'ease-out' });
+    container.appendChild(d);
+    setTimeout(()=>d.remove(), 1200);
+  }
+}
+document.getElementById('calcBtn').addEventListener('click', () => {
+  const rows = [...subjectList.querySelectorAll('.subject-row')];
+  const subjects = [];
+  let valid = true;
+  rows.forEach((row, i) => {
+    const nameInput = row.querySelector('.subj-name');
+    const marksInput = row.querySelector('.subj-marks');
+    const name = nameInput.value.trim() || `Subject ${i+1}`;
+    const marks = parseFloat(marksInput.value);
+    if(isNaN(marks) || marks < 0 || marks > 100){
+      valid = false;
+      marksInput.style.borderBottomColor = '#E8735A';
+    } else {
+      marksInput.style.borderBottomColor = '';
+      subjects.push({ name, marks });
+    }
+  });
+  if(!valid || subjects.length === 0){ return; }
+  const passMark = parseFloat(document.getElementById('passMark').value) || 0;
+  const total = subjects.reduce((s, x) => s + x.marks, 0);
+  const pct = total / subjects.length;
+  const grade = gradeFor(pct);
+  const failed = subjects.filter(s => s.marks < passMark);
+  const status = failed.length === 0 ? 'PASS' : 'FAIL';
+  const name = document.getElementById('studentName').value.trim();
+  const roll = document.getElementById('rollNo').value.trim();
+  document.getElementById('resultEmpty').style.display = 'none';
+  const content = document.getElementById('resultContent');
+  content.style.display = 'block';
+  document.getElementById('nameLine').textContent = (name || roll) ? `${name || 'Student'}${roll ? ' · ' + roll : ''}` : '';
+  document.getElementById('totalMarks').textContent = `${total} / ${subjects.length * 100}`;
+  document.getElementById('percentValue').textContent = `${pct.toFixed(1)}%`;
+  document.getElementById('gradeLetter').textContent = grade;
+  const wrap = document.getElementById('circleWrap');
+  wrap.classList.remove('animate'); void wrap.offsetWidth;
+  wrap.classList.add('show', 'animate');
+  const stamp = document.getElementById('stampEl');
+  stamp.textContent = status;
+  stamp.className = 'stamp ' + status.toLowerCase();
+  void stamp.offsetWidth;
+  stamp.classList.add('show');
+  const breakdown = document.getElementById('breakdown');
+  breakdown.innerHTML = '';
+  subjects.forEach((s, i) => {
+    const color = chalkColors[i % chalkColors.length];
+    const row = document.createElement('div');
+    row.className = 'bd-row';
+    row.innerHTML = `
+      <span>${s.name.length > 10 ? s.name.slice(0,9)+'…' : s.name}</span>
+      <div class="bd-track"><div class="bd-fill" style="background:${color}"></div></div>
+      <span>${s.marks}</span>
+    `;
+    breakdown.appendChild(row);
+    requestAnimationFrame(() => { row.querySelector('.bd-fill').style.width = s.marks + '%'; });
+  });
+  spawnDust(document.getElementById('resultPanel'));
+});
+</script>
+</body>
+</html>
